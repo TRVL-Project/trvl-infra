@@ -1,0 +1,67 @@
+services:
+  # Proxy
+  trvl-proxy:
+    image: nginx:latest
+    container_name: trvl-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d:ro
+    depends_on:
+      - trvl-back-dev
+      - trvl-back-main
+
+  # Development Environment
+  trvl-back-dev:
+    image: ghcr.io/facultaddeingenieria/trvl-back-dev:latest
+    container_name: trvl-back-dev
+    env_file:
+      - .env.dev
+    depends_on:
+      - trvl-db-dev
+
+  trvl-db-dev:
+    image: postgres:17.6
+    container_name: trvl-db-dev
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env.dev
+    volumes:
+      - postgres-data-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Production Environment
+  trvl-back-main:
+    image: ghcr.io/facultaddeingenieria/trvl-back-main:latest
+    container_name: trvl-back-main
+    env_file:
+      - .env.prod
+    depends_on:
+      - trvl-db-prod
+
+  trvl-db-prod:
+    image: postgres:17.6
+    container_name: trvl-db-prod
+    ports:
+      - "5431:5432"
+    env_file:
+      - .env.prod
+    volumes:
+      - postgres-data-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres-data-dev:
+  postgres-data-prod:

@@ -1,0 +1,8 @@
+# Environment files (contain secrets - do NOT commit)
+.env
+.env.*
+!.env.example
+
+# Let's Encrypt certificates
+letsencrypt/
+*.pem
